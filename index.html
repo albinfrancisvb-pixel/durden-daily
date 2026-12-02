@@ -196,6 +196,19 @@ section.block h2 .count { font-variant-numeric: tabular-nums; }
 .uchist .ucitem { background: var(--bg); }
 footer { font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .ring circle.fg { transition: stroke-dashoffset .35s ease; } }
+/* Your fighter: one stance per 5 overall levels, at most one stance up per day */
+.avcard { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
+.avcard img { width: 110px; height: 184px; object-fit: contain; transition: opacity .35s; }
+.avstage { font-family: var(--display); font-size: 24px; line-height: 1.1; text-transform: uppercase; margin: 2px 0 6px; }
+.avdots { display: flex; gap: 4px; margin-bottom: 8px; }
+.avdots i { width: 12px; height: 6px; border-radius: 3px; background: var(--line); }
+.avdots i.on { background: var(--soap); }
+.avwatch { margin-top: 8px; font: 600 13px var(--body); color: #fff; background: var(--soap); border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.avmodal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.88); display: grid; place-items: center; gap: 12px; padding: 16px; align-content: center; }
+.avmodal video { max-width: 100%; max-height: 72vh; border-radius: 12px; background: #000; }
+.avmodal h3 { color: #fff; font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0; text-align: center; }
+.avmodal button { font: 600 15px var(--body); color: #fff; background: var(--soap); border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+.lvbadge.max { background: #111; }
 </style>
 
 <div class="wrap">
@@ -234,9 +247,24 @@ footer { font-size: 13px; color: var(--muted); text-align: center; }
 
   <section class="block" id="levels">
     <h2>Levels <span class="count" id="lvCount"></span></h2>
+    <div class="avcard" id="avCard">
+      <img id="avImg" alt="Your fighter's current stance" width="110" height="184">
+      <div>
+        <div class="eyebrow">Your fighter</div>
+        <div class="avstage" id="avStage"></div>
+        <div class="avdots" id="avDots" aria-hidden="true"></div>
+        <div class="lvline" id="avNext"></div>
+        <button type="button" class="avwatch" id="avWatch" hidden>▶ Watch the transformation</button>
+      </div>
+    </div>
     <div id="lvBody"></div>
   </section>
   <div class="lvtoast" id="lvToast" hidden></div>
+  <div class="avmodal" id="avModal" hidden role="dialog" aria-modal="true" aria-label="Final stance unlocked">
+    <h3 id="avModalTitle">Final stance unlocked</h3>
+    <video id="avVideo" src="avatar/transition.mp4" playsinline muted controls preload="none"></video>
+    <button type="button" id="avClose">Close</button>
+  </div>
 
   <section class="block" id="workout">
     <h2>Workout <span class="count" id="wkCount"></span></h2>
@@ -878,11 +906,12 @@ function lvTotals(t) {
   for (const k in days) for (const e of days[k].lv || []) if (e.t === t.id) { const p = lvPeriodKey(t, k); tot[p] = (tot[p] || 0) + e.a; }
   return tot;
 }
+const LV_MAX = 10;   // every task tops out at LVL 10
 // levels cleared = how many targets your best single day (or week) has reached
 function lvCleared(t) {
   const best = Math.max(0, ...Object.values(lvTotals(t)));
   let L = 0;
-  while (L < 999 && best >= lvTarget(t, L + 1)) L++;
+  while (L < LV_MAX && best >= lvTarget(t, L + 1)) L++;
   return L;
 }
 const lvCatLevel = id => lv.tasks.filter(t => t.cat === id).reduce((a, t) => a + lvCleared(t), 0);
@@ -900,7 +929,7 @@ function lvAdd(taskId, amount) {
   const before = lvCleared(t), catBefore = lvCatLevel(t.cat);
   change(d => { d.lv = [...(d.lv || []), { id: lvId(), t: taskId, a: amount, ts: Date.now() }]; });
   const after = lvCleared(t);
-  if (after > before) lvToast(`🎉 ${t.name} LVL ${after} cleared! ${lvCatOf(t.cat).name} is now LVL ${catBefore + after - before}. Next: ${lvAmt(lvTarget(t, after + 1), t.unit)}`);
+  if (after > before) lvToast(`🎉 ${t.name} LVL ${after} cleared! ${lvCatOf(t.cat).name} is now LVL ${catBefore + after - before}. ${after >= LV_MAX ? `${t.name} is maxed out.` : `Next: ${lvAmt(lvTarget(t, after + 1), t.unit)}`}`);
 }
 
 const lvElapsed = st => { const s = Math.floor((Date.now() - st) / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
@@ -912,15 +941,15 @@ function lvCard(t, c) {
   const entries = ((days[current] || {}).lv || []).filter(e => e.t === t.id);
   const dayTot = entries.reduce((a, e) => a + e.a, 0);
   const perTot = lvTotals(t)[lvPeriodKey(t, current)] || 0;
-  const cleared = lvCleared(t), next = cleared + 1, need = lvTarget(t, next);
-  const pct = Math.min(100, perTot / need * 100);
+  const cleared = lvCleared(t), maxed = cleared >= LV_MAX, next = Math.min(cleared + 1, LV_MAX), need = lvTarget(t, next);
+  const pct = maxed ? 100 : Math.min(100, perTot / need * 100);
   const run = lv.timers[t.id];
-  const ladder = [0, 1, 2].map(i => `L${next + i}: ${lvFmt(lvTarget(t, next + i))}`).join(" · ");
+  const ladder = maxed ? "" : [0, 1, 2].filter(i => next + i <= LV_MAX).map(i => `L${next + i}: ${lvFmt(lvTarget(t, next + i))}`).join(" · ");
   return `<div class="lvtask" style="--c:${c.color}">
-    <div class="lvtop"><span>${lvEsc(t.name)}</span><span class="lvbadge">LVL ${cleared}</span></div>
-    <div class="lvline"><b>${lvAmt(dayTot, lvEsc(t.unit))}</b> today · LVL ${next} needs <b>${lvAmt(need, lvEsc(t.unit))}</b> ${t.lvPeriod === "week" ? `this week (${lvFmt(perTot)} so far)` : "in a day"}</div>
+    <div class="lvtop"><span>${lvEsc(t.name)}</span><span class="lvbadge${maxed ? " max" : ""}">${maxed ? "MAX · " : ""}LVL ${cleared}</span></div>
+    <div class="lvline"><b>${lvAmt(dayTot, lvEsc(t.unit))}</b> today · ${maxed ? `All ${LV_MAX} levels cleared` : `LVL ${next} needs`} ${maxed ? "" : `<b>${lvAmt(need, lvEsc(t.unit))}</b> ${t.lvPeriod === "week" ? `this week (${lvFmt(perTot)} so far)` : "in a day"}`}</div>
     <div class="lvbar"><div style="width:${pct}%"></div></div>
-    <div class="lvline">Coming up → ${ladder}</div>
+    ${ladder ? `<div class="lvline">Coming up → ${ladder}</div>` : ""}
     <div class="lvbtns">
       ${t.steps.map(s => `<button type="button" class="logbtn" data-lv-add="${t.id}" data-amt="${s}">+${lvFmt(s)}</button>`).join("")}
       <input type="number" min="0" step="any" inputmode="decimal" placeholder="amount" data-lv-in="${t.id}" aria-label="Amount for ${lvEsc(t.name)}">
@@ -936,7 +965,7 @@ function lvSetupHtml() {
   const opt = (v, cur, label) => `<option value="${v}"${v === cur ? " selected" : ""}>${label}</option>`;
   const tasks = lv.tasks.map(t => {
     const c = lvCatOf(t.cat) || { name: "?", color: "#888" };
-    const preview = [1, 2, 3, 4, 5].map(L => `L${L}: ${lvFmt(lvTarget(t, L))}`).join(" · ");
+    const preview = [1, 2, 3, 4, 5].map(L => `L${L}: ${lvFmt(lvTarget(t, L))}`).join(" · ") + ` … L${LV_MAX}: ${lvFmt(lvTarget(t, LV_MAX))}`;
     return `<div class="lvrow" style="--c:${c.color}">
       <div class="lvtop"><span>${lvEsc(t.name)} <span class="lvline">· ${lvEsc(c.name)} · ${lvEsc(t.unit)}</span></span><button type="button" class="rm" data-lv-rm="${t.id}">Remove</button></div>
       <div class="lvedit">
@@ -946,7 +975,7 @@ function lvSetupHtml() {
         <label>Per<select data-lv-f="lvPeriod" data-id="${t.id}">${opt("day", t.lvPeriod, "Day")}${opt("week", t.lvPeriod, "Week")}</select></label>
         <label>Buttons<input value="${t.steps.join(",")}" data-lv-f="steps" data-id="${t.id}"></label>
       </div>
-      <div class="lvline">${preview} …</div>
+      <div class="lvline">${preview}</div>
     </div>`;
   }).join("");
   const cats = lv.categories.map(c => {
@@ -969,7 +998,7 @@ function lvSetupHtml() {
         <button type="submit">Add task</button>
       </form>
       <datalist id="lvUnits"><option value="reps"><option value="min"><option value="tasks"><option value="times"><option value="km"><option value="pages"></datalist>
-      <div class="lvline">Unit "min" adds a timer. Example: LVL 1 target 5, +5 per level → 5, 10, 15, 20… "Rising" makes each jump 15% bigger.</div>
+      <div class="lvline">Unit "min" adds a timer. Example: LVL 1 target 5, +5 per level → 5, 10, 15 … up to LVL 10 (50). "Rising" makes each jump 15% bigger.</div>
       <div class="lvsub">Your tasks</div>
       ${tasks || `<div class="lvline">No tasks.</div>`}
       <div class="lvsub">Categories</div>
@@ -986,6 +1015,7 @@ function lvSetupHtml() {
 function renderLevels() {
   const total = lv.categories.reduce((a, c) => a + lvCatLevel(c.id), 0);
   document.getElementById("lvCount").textContent = `Overall LVL ${total}`;
+  renderAvatar(total);
   let html = `<div class="lvover">${lv.categories.map(c => `<span class="lvchip" style="--c:${c.color}">${lvEsc(c.name)} <b>LVL ${lvCatLevel(c.id)}</b></span>`).join("")}</div>`;
   for (const c of lv.categories) {
     const tasks = lv.tasks.filter(t => t.cat === c.id);
@@ -1051,6 +1081,50 @@ lvHost.addEventListener("submit", e => {
   }
   lvSave(); renderLevels();
 });
+
+// ---------- Your fighter (avatar) ----------
+// stance = min(11, floor(overall LVL / 5) + 1); it can rise at most one stance per day
+const AV_KEY = "durden-avatar-v1", AV_STAGES = 11, AV_STEP = 5;
+const AV_NAMES = ["Hunched", "Slumped", "Guarded", "Waking up", "Lifting", "Upright", "Steady", "Open", "Proud", "Commanding", "Unshakable"];
+const avTarget = total => Math.min(AV_STAGES, Math.floor(total / AV_STEP) + 1);
+let av = null;
+try { av = JSON.parse(localStorage.getItem(AV_KEY)); } catch {}
+if (!av || !(av.stage >= 1)) av = { stage: 1, date: "", seenFinal: false };
+const avSave = () => { try { localStorage.setItem(AV_KEY, JSON.stringify(av)); } catch {} };
+function avShowVideo() {
+  const m = document.getElementById("avModal"), v = document.getElementById("avVideo");
+  m.hidden = false; v.currentTime = 0; v.play().catch(() => {});
+}
+function avCloseVideo() {
+  const v = document.getElementById("avVideo"); v.pause();
+  document.getElementById("avModal").hidden = true;
+}
+document.getElementById("avWatch").addEventListener("click", avShowVideo);
+document.getElementById("avClose").addEventListener("click", avCloseVideo);
+document.getElementById("avModal").addEventListener("click", e => { if (e.target.id === "avModal") avCloseVideo(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("avModal").hidden) avCloseVideo(); });
+function renderAvatar(total) {
+  const target = avTarget(total), today = todayKey();
+  let rose = false;
+  if (!store) {}                                                  // days not loaded yet: just show the saved stance
+  else if (target < av.stage) av.stage = target;                  // levels went down (entry removed)
+  else if (target > av.stage && av.date !== today) { av.stage++; av.date = today; rose = true; }
+  avSave();
+  const img = document.getElementById("avImg"), src = `avatar/lvl${pad(av.stage)}.webp`;
+  if (!img.getAttribute("src")) img.src = src;
+  else if (img.getAttribute("src") !== src) { img.style.opacity = 0; setTimeout(() => { img.src = src; img.style.opacity = 1; }, 300); }
+  document.getElementById("avStage").textContent = `Stance ${av.stage} · ${AV_NAMES[av.stage - 1]}`;
+  document.getElementById("avDots").innerHTML = Array.from({ length: AV_STAGES }, (_, i) => `<i class="${i < av.stage ? "on" : ""}"></i>`).join("");
+  const next = document.getElementById("avNext");
+  if (av.stage >= AV_STAGES) next.textContent = "Final stance. Full confidence.";
+  else if (target > av.stage) next.textContent = `You've earned stance ${target}. Your fighter rises one stance a day, so the next one comes tomorrow.`;
+  else next.textContent = `${av.stage * AV_STEP - total} more level${av.stage * AV_STEP - total === 1 ? "" : "s"} to stance ${av.stage + 1} (overall LVL ${av.stage * AV_STEP}).`;
+  document.getElementById("avWatch").hidden = av.stage < AV_STAGES;
+  if (rose) {
+    if (av.stage >= AV_STAGES && !av.seenFinal) { av.seenFinal = true; avSave(); avShowVideo(); }
+    else setTimeout(() => lvToast(`💪 Your fighter stands taller: stance ${av.stage}, ${AV_NAMES[av.stage - 1]}`), 2500);   // after any level-up toast
+  }
+}
 
 // ---------- Uncomfortable things done ----------
 // stored per day as days[date].uc = [{ id, text, ts }]; adding one ticks "Did one uncomfortable thing"
