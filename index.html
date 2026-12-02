@@ -148,6 +148,52 @@ section.block h2 .count { font-variant-numeric: tabular-nums; }
 .stepper output { min-width: 1.8em; text-align: center; font: 700 15px var(--mono); font-variant-numeric: tabular-nums; }
 .fg { text-align: right; font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .phint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+/* Levels: each task has a ladder of targets; clear a level by hitting its target in one day (or week). */
+.lvover { display: flex; flex-wrap: wrap; gap: 6px; }
+.lvchip { font: 600 12px var(--mono); padding: 5px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); }
+.lvchip b { font-size: 13px; }
+.lvcat { display: grid; gap: 6px; }
+.lvcat h3 { margin: 8px 0 0; font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c); display: flex; justify-content: space-between; }
+.lvtask { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+.lvtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; }
+.lvbadge { font: 700 12px var(--mono); background: var(--c); color: #fff; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.lvline { font-size: 13px; color: var(--muted); }
+.lvline b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.lvbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.lvbar div { height: 100%; background: var(--c); }
+.lvbtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lvbtns .logbtn { min-height: 34px; }
+.lvbtns input { width: 76px; font: 14px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+.logbtn.running { background: var(--c); border-color: var(--c); color: #fff; }
+.lventries { display: flex; flex-wrap: wrap; gap: 4px; font: 500 12px var(--mono); color: var(--muted); }
+.lventries span { background: var(--bg); border-radius: 6px; padding: 2px 2px 2px 8px; display: inline-flex; align-items: center; }
+.lventries button { border: 0; background: none; color: var(--muted); font: 700 14px var(--mono); cursor: pointer; padding: 0 6px; }
+.lvsetup { display: grid; gap: 10px; }
+.lvform { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
+.lvform label, .lvedit label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
+.lvform input, .lvform select, .lvedit input, .lvedit select { width: 100%; font: 14px var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+.lvform button, .lvsetup .go { min-height: 36px; font: 600 14px var(--body); color: #fff; background: var(--soap); border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.lvrow { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 6px; }
+.lvrow .lvtop { font-size: 14px; }
+.lvrow .rm { font: 600 12px var(--body); color: var(--warn); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.lvedit { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
+.lvsub { font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.lvtoast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--soap); color: #fff; font-weight: 700; padding: 12px 16px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); z-index: 20; }
+/* Uncomfortable things done: a running list written in your own words */
+.ucform { display: flex; gap: 8px; }
+.ucform input { flex: 1; min-width: 0; font: 15px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ucform input:focus { outline: 2px solid var(--soap); outline-offset: 1px; border-color: transparent; }
+.ucform button { font: 600 14px var(--body); color: #fff; background: var(--soap); border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.uclist { display: grid; gap: 6px; }
+.ucitem { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--soap); border-radius: 10px; }
+.ucitem .uctext { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ucitem small { display: block; color: var(--muted); font: 500 12px var(--mono); }
+.ucitem button { flex: none; width: 30px; height: 30px; border: 0; background: none; color: var(--muted); font: 700 16px var(--mono); cursor: pointer; }
+.ucitem button:focus-visible, .ucform button:focus-visible { outline: 2px solid var(--soap); outline-offset: 1px; }
+.uchist { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.uchist summary { cursor: pointer; font-weight: 600; }
+.uchist .uclist { margin-top: 8px; }
+.uchist .ucitem { background: var(--bg); }
 footer { font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .ring circle.fg { transition: stroke-dashoffset .35s ease; } }
 </style>
@@ -186,6 +232,12 @@ footer { font-size: 13px; color: var(--muted); text-align: center; }
 
   <div id="status" class="note">Loading your days…</div>
 
+  <section class="block" id="levels">
+    <h2>Levels <span class="count" id="lvCount"></span></h2>
+    <div id="lvBody"></div>
+  </section>
+  <div class="lvtoast" id="lvToast" hidden></div>
+
   <section class="block" id="workout">
     <h2>Workout <span class="count" id="wkCount"></span></h2>
     <div class="pills" id="wkPills" role="group" aria-label="Choose a workout day"></div>
@@ -209,6 +261,19 @@ footer { font-size: 13px; color: var(--muted); text-align: center; }
     <div class="pbar"><div id="pBar"></div></div>
     <div id="foods"></div>
     <p class="phint">Amounts are rough. Target is 1.8 g per kg of bodyweight.</p>
+  </section>
+
+  <section class="block" id="uncomfBox">
+    <h2>Uncomfortable things done <span class="count" id="ucCount"></span></h2>
+    <form class="ucform" id="ucForm">
+      <input id="ucInput" maxlength="200" placeholder="Took a cold shower, spoke up in class…" aria-label="Uncomfortable thing you did" required>
+      <button type="submit">Add</button>
+    </form>
+    <div class="uclist" id="ucToday"></div>
+    <details class="uchist" id="ucHist">
+      <summary>All uncomfortable things <span class="lvline" id="ucTotal"></span></summary>
+      <div class="uclist" id="ucAll"></div>
+    </details>
   </section>
 
   <section class="block journal">
@@ -667,6 +732,8 @@ function render() {
   for (let i = 0; i < 7; i++) { const k = addDays(todayKey(), -i); if (days[k]) { sum += scoreOf(days[k]).pct; n++; } }
   document.getElementById("weekAvg").textContent = n ? Math.round(sum / n * 100) + "%" : "–";
 
+  renderLevels();
+  renderUncomf(day);
   renderChecker(day);
   renderWorkout(day);
   renderLifts();
@@ -746,6 +813,288 @@ function useDeviceStorage(reason) {
   setStatus(reason);
   render();
 }
+
+// ---------- Levels ----------
+// Task setup lives on this device; the amounts you log go into each day's record (days[date].lv).
+const LV_KEY = "durden-levels-v1";
+const lvId = () => Math.random().toString(36).slice(2, 10);
+// [LVL 1 target, + per level, curve, counted per]
+const LV_PRESETS = {
+  "Pushups": [5, 5, "steady", "day"], "Pullups": [2, 2, "steady", "day"],
+  "Tasks coded": [1, 1, "steady", "day"],
+  "Guitar": [10, 5, "steady", "day"], "Melodica": [5, 5, "steady", "day"],
+  "Going out": [1, 1, "steady", "week"], "Other activities": [1, 1, "steady", "week"],
+  "Drawing": [10, 5, "steady", "day"], "Writing": [10, 5, "steady", "day"],
+};
+const lvMk = (name, cat, unit, steps) => {
+  const [lvStart, lvStep, lvCurve, lvPeriod] = LV_PRESETS[name] || [steps[0] || 1, steps[0] || 1, "steady", "day"];
+  return { id: lvId(), name, cat, unit, steps, lvStart, lvStep, lvCurve, lvPeriod };
+};
+const lvDefault = () => ({
+  categories: [
+    { id: "workout", name: "Workout", color: "#e0457b" },
+    { id: "coding", name: "Coding", color: "#2f6fd6" },
+    { id: "music", name: "Music", color: "#9a4fd1" },
+    { id: "social", name: "Social", color: "#2f9d6b" },
+    { id: "creativity", name: "Creativity", color: "#d98a12" },
+  ],
+  tasks: [
+    lvMk("Pushups", "workout", "reps", [1, 5, 10]),
+    lvMk("Pullups", "workout", "reps", [1, 2, 5]),
+    lvMk("Tasks coded", "coding", "tasks", [1]),
+    lvMk("Guitar", "music", "min", [5, 15, 30]),
+    lvMk("Melodica", "music", "min", [5, 15, 30]),
+    lvMk("Going out", "social", "times", [1]),
+    lvMk("Other activities", "social", "times", [1]),
+    lvMk("Drawing", "creativity", "min", [5, 15, 30]),
+    lvMk("Writing", "creativity", "min", [5, 15, 30]),
+  ],
+  timers: {},
+});
+let lv = null;
+try { lv = JSON.parse(localStorage.getItem(LV_KEY)); } catch {}
+if (!lv || !Array.isArray(lv.tasks) || !Array.isArray(lv.categories)) lv = lvDefault();
+lv.timers = lv.timers || {};
+const lvSave = () => { try { localStorage.setItem(LV_KEY, JSON.stringify(lv)); } catch {} };
+lvSave();
+let lvSetupOpen = false;
+
+const lvEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const lvFmt = n => String(Math.round(n * 10) / 10);
+const lvAmt = (n, u) => u === "min" && n >= 60 ? `${Math.floor(n / 60)}h ${lvFmt(n % 60)}m` : `${lvFmt(n)} ${u}`;
+const lvTaskOf = id => lv.tasks.find(t => t.id === id);
+const lvCatOf = id => lv.categories.find(c => c.id === id);
+const lvWeekOf = k => { const d = fromKey(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); };
+const lvPeriodKey = (t, k) => t.lvPeriod === "week" ? lvWeekOf(k) : k;
+
+// target needed to clear level L (1-based); "rising" makes each jump 15% bigger than the last
+function lvTarget(t, L) {
+  let v = t.lvStart, inc = t.lvStep;
+  for (let i = 2; i <= L; i++) { v += inc; if (t.lvCurve === "rising") inc *= 1.15; }
+  return t.unit === "min" || t.lvStart % 1 || t.lvStep % 1 ? Math.round(v * 10) / 10 : Math.round(v);
+}
+function lvTotals(t) {
+  const tot = {};
+  for (const k in days) for (const e of days[k].lv || []) if (e.t === t.id) { const p = lvPeriodKey(t, k); tot[p] = (tot[p] || 0) + e.a; }
+  return tot;
+}
+// levels cleared = how many targets your best single day (or week) has reached
+function lvCleared(t) {
+  const best = Math.max(0, ...Object.values(lvTotals(t)));
+  let L = 0;
+  while (L < 999 && best >= lvTarget(t, L + 1)) L++;
+  return L;
+}
+const lvCatLevel = id => lv.tasks.filter(t => t.cat === id).reduce((a, t) => a + lvCleared(t), 0);
+
+function lvToast(msg) {
+  const el = document.getElementById("lvToast");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(lvToast.t); lvToast.t = setTimeout(() => { el.hidden = true; }, 4500);
+}
+
+function lvAdd(taskId, amount) {
+  amount = Number(amount);
+  const t = lvTaskOf(taskId);
+  if (!t || !(amount > 0)) return;
+  const before = lvCleared(t), catBefore = lvCatLevel(t.cat);
+  change(d => { d.lv = [...(d.lv || []), { id: lvId(), t: taskId, a: amount, ts: Date.now() }]; });
+  const after = lvCleared(t);
+  if (after > before) lvToast(`🎉 ${t.name} LVL ${after} cleared! ${lvCatOf(t.cat).name} is now LVL ${catBefore + after - before}. Next: ${lvAmt(lvTarget(t, after + 1), t.unit)}`);
+}
+
+const lvElapsed = st => { const s = Math.floor((Date.now() - st) / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+setInterval(() => document.querySelectorAll("[data-lv-el]").forEach(el => {
+  const st = lv.timers[el.dataset.lvEl]; if (st) el.textContent = lvElapsed(st);
+}), 1000);
+
+function lvCard(t, c) {
+  const entries = ((days[current] || {}).lv || []).filter(e => e.t === t.id);
+  const dayTot = entries.reduce((a, e) => a + e.a, 0);
+  const perTot = lvTotals(t)[lvPeriodKey(t, current)] || 0;
+  const cleared = lvCleared(t), next = cleared + 1, need = lvTarget(t, next);
+  const pct = Math.min(100, perTot / need * 100);
+  const run = lv.timers[t.id];
+  const ladder = [0, 1, 2].map(i => `L${next + i}: ${lvFmt(lvTarget(t, next + i))}`).join(" · ");
+  return `<div class="lvtask" style="--c:${c.color}">
+    <div class="lvtop"><span>${lvEsc(t.name)}</span><span class="lvbadge">LVL ${cleared}</span></div>
+    <div class="lvline"><b>${lvAmt(dayTot, lvEsc(t.unit))}</b> today · LVL ${next} needs <b>${lvAmt(need, lvEsc(t.unit))}</b> ${t.lvPeriod === "week" ? `this week (${lvFmt(perTot)} so far)` : "in a day"}</div>
+    <div class="lvbar"><div style="width:${pct}%"></div></div>
+    <div class="lvline">Coming up → ${ladder}</div>
+    <div class="lvbtns">
+      ${t.steps.map(s => `<button type="button" class="logbtn" data-lv-add="${t.id}" data-amt="${s}">+${lvFmt(s)}</button>`).join("")}
+      <input type="number" min="0" step="any" inputmode="decimal" placeholder="amount" data-lv-in="${t.id}" aria-label="Amount for ${lvEsc(t.name)}">
+      <button type="button" class="logbtn" data-lv-custom="${t.id}">Add</button>
+      ${t.unit === "min" ? `<button type="button" class="logbtn${run ? " running" : ""}" data-lv-timer="${t.id}">${run ? `■ <span data-lv-el="${t.id}">${lvElapsed(run)}</span>` : "▶ Timer"}</button>` : ""}
+    </div>
+    ${entries.length ? `<div class="lventries">${entries.map(e => `<span>+${lvFmt(e.a)}<button type="button" data-lv-del="${e.id}" aria-label="Remove entry">×</button></span>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function lvSetupHtml() {
+  const catOpts = lv.categories.map(c => `<option value="${c.id}">${lvEsc(c.name)}</option>`).join("");
+  const opt = (v, cur, label) => `<option value="${v}"${v === cur ? " selected" : ""}>${label}</option>`;
+  const tasks = lv.tasks.map(t => {
+    const c = lvCatOf(t.cat) || { name: "?", color: "#888" };
+    const preview = [1, 2, 3, 4, 5].map(L => `L${L}: ${lvFmt(lvTarget(t, L))}`).join(" · ");
+    return `<div class="lvrow" style="--c:${c.color}">
+      <div class="lvtop"><span>${lvEsc(t.name)} <span class="lvline">· ${lvEsc(c.name)} · ${lvEsc(t.unit)}</span></span><button type="button" class="rm" data-lv-rm="${t.id}">Remove</button></div>
+      <div class="lvedit">
+        <label>LVL 1 target<input type="number" min="0.1" step="any" value="${t.lvStart}" data-lv-f="lvStart" data-id="${t.id}"></label>
+        <label>+ per level<input type="number" min="0.1" step="any" value="${t.lvStep}" data-lv-f="lvStep" data-id="${t.id}"></label>
+        <label>Curve<select data-lv-f="lvCurve" data-id="${t.id}">${opt("steady", t.lvCurve, "Steady")}${opt("rising", t.lvCurve, "Rising")}</select></label>
+        <label>Per<select data-lv-f="lvPeriod" data-id="${t.id}">${opt("day", t.lvPeriod, "Day")}${opt("week", t.lvPeriod, "Week")}</select></label>
+        <label>Buttons<input value="${t.steps.join(",")}" data-lv-f="steps" data-id="${t.id}"></label>
+      </div>
+      <div class="lvline">${preview} …</div>
+    </div>`;
+  }).join("");
+  const cats = lv.categories.map(c => {
+    const n = lv.tasks.filter(t => t.cat === c.id).length;
+    return `<div class="lvrow"><div class="lvtop"><span><input type="color" value="${c.color}" data-lv-color="${c.id}" aria-label="Colour for ${lvEsc(c.name)}" style="width:30px;height:26px;padding:0;border:0;background:none;vertical-align:middle"> ${lvEsc(c.name)} <span class="lvline">· ${n} task${n === 1 ? "" : "s"}</span></span><button type="button" class="rm" data-lv-rmcat="${c.id}">Remove</button></div></div>`;
+  }).join("");
+  return `<details class="lifthist" id="lvSetup"${lvSetupOpen ? " open" : ""}>
+    <summary>Edit levels and tasks<small>Add or remove tasks and categories, change how hard each level is</small></summary>
+    <div class="lvsetup">
+      <div class="lvsub">Add a task</div>
+      <form class="lvform" id="lvAddForm">
+        <label>Name<input name="name" required placeholder="e.g. Squats"></label>
+        <label>Category<select name="cat">${catOpts}</select></label>
+        <label>Unit<input name="unit" list="lvUnits" value="reps" required></label>
+        <label>Buttons<input name="steps" value="1,5,10"></label>
+        <label>LVL 1 target<input name="lvStart" type="number" min="0.1" step="any" value="5" required></label>
+        <label>+ per level<input name="lvStep" type="number" min="0.1" step="any" value="5" required></label>
+        <label>Curve<select name="lvCurve"><option value="steady">Steady</option><option value="rising">Rising</option></select></label>
+        <label>Per<select name="lvPeriod"><option value="day">Day</option><option value="week">Week</option></select></label>
+        <button type="submit">Add task</button>
+      </form>
+      <datalist id="lvUnits"><option value="reps"><option value="min"><option value="tasks"><option value="times"><option value="km"><option value="pages"></datalist>
+      <div class="lvline">Unit "min" adds a timer. Example: LVL 1 target 5, +5 per level → 5, 10, 15, 20… "Rising" makes each jump 15% bigger.</div>
+      <div class="lvsub">Your tasks</div>
+      ${tasks || `<div class="lvline">No tasks.</div>`}
+      <div class="lvsub">Categories</div>
+      ${cats}
+      <form class="lvbtns" id="lvCatForm">
+        <input name="name" required placeholder="New category" style="flex:1;width:auto">
+        <input name="color" type="color" value="#0891b2" aria-label="Category colour" style="width:44px;padding:2px">
+        <button type="submit" class="go">Add category</button>
+      </form>
+    </div>
+  </details>`;
+}
+
+function renderLevels() {
+  const total = lv.categories.reduce((a, c) => a + lvCatLevel(c.id), 0);
+  document.getElementById("lvCount").textContent = `Overall LVL ${total}`;
+  let html = `<div class="lvover">${lv.categories.map(c => `<span class="lvchip" style="--c:${c.color}">${lvEsc(c.name)} <b>LVL ${lvCatLevel(c.id)}</b></span>`).join("")}</div>`;
+  for (const c of lv.categories) {
+    const tasks = lv.tasks.filter(t => t.cat === c.id);
+    if (!tasks.length) continue;
+    html += `<div class="lvcat" style="--c:${c.color}"><h3><span>${lvEsc(c.name)}</span><span>LVL ${lvCatLevel(c.id)}</span></h3>${tasks.map(t => lvCard(t, c)).join("")}</div>`;
+  }
+  html += lvSetupHtml();
+  document.getElementById("lvBody").innerHTML = html;
+}
+
+const lvSteps = s => { const a = String(s).split(",").map(x => Number(x.trim())).filter(x => x > 0); return a.length ? a : [1]; };
+const lvHost = document.getElementById("lvBody");
+lvHost.addEventListener("toggle", e => { if (e.target.id === "lvSetup") lvSetupOpen = e.target.open; }, true);
+lvHost.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const ds = b.dataset;
+  if (ds.lvAdd) lvAdd(ds.lvAdd, ds.amt);
+  else if (ds.lvCustom) lvAdd(ds.lvCustom, lvHost.querySelector(`[data-lv-in="${ds.lvCustom}"]`).value);
+  else if (ds.lvTimer) {
+    const id = ds.lvTimer;
+    if (lv.timers[id]) {
+      const mins = Math.max(0.1, Math.round((Date.now() - lv.timers[id]) / 6000) / 10);
+      delete lv.timers[id]; lvSave(); lvAdd(id, mins);
+    } else { lv.timers[id] = Date.now(); lvSave(); renderLevels(); }
+  } else if (ds.lvDel) {
+    change(d => { d.lv = (d.lv || []).filter(x => x.id !== ds.lvDel); if (!d.lv.length) delete d.lv; });
+  } else if (ds.lvRm) {
+    const t = lvTaskOf(ds.lvRm);
+    if (!confirm(`Remove "${t.name}"? Its levels and logged amounts will no longer show.`)) return;
+    lv.tasks = lv.tasks.filter(x => x.id !== t.id); delete lv.timers[t.id]; lvSave(); renderLevels();
+  } else if (ds.lvRmcat) {
+    const c = lvCatOf(ds.lvRmcat), n = lv.tasks.filter(t => t.cat === c.id).length;
+    if (n) return alert(`Remove the ${n} task${n === 1 ? "" : "s"} in "${c.name}" first.`);
+    if (!confirm(`Remove category "${c.name}"?`)) return;
+    lv.categories = lv.categories.filter(x => x.id !== c.id); lvSave(); renderLevels();
+  }
+});
+lvHost.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.dataset.lvIn) { e.preventDefault(); lvAdd(e.target.dataset.lvIn, e.target.value); }
+});
+lvHost.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.lvColor) { lvCatOf(el.dataset.lvColor).color = el.value; lvSave(); renderLevels(); return; }
+  const f = el.dataset.lvF, t = f && lvTaskOf(el.dataset.id); if (!t) return;
+  if (f === "steps") t.steps = lvSteps(el.value);
+  else if (f === "lvStart" || f === "lvStep") { const v = Number(el.value); if (v > 0) t[f] = v; }
+  else t[f] = el.value;
+  lvSave(); renderLevels();
+});
+lvHost.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (e.target.id === "lvAddForm") {
+    if (!lv.categories.length) return alert("Add a category first.");
+    lv.tasks.push({
+      id: lvId(), name: f.get("name").trim(), cat: f.get("cat"), unit: f.get("unit").trim() || "reps",
+      steps: lvSteps(f.get("steps")), lvStart: Number(f.get("lvStart")) || 1, lvStep: Number(f.get("lvStep")) || 1,
+      lvCurve: f.get("lvCurve"), lvPeriod: f.get("lvPeriod"),
+    });
+    lvToast(`Added ${f.get("name").trim()}`);
+  } else if (e.target.id === "lvCatForm") {
+    lv.categories.push({ id: lvId(), name: f.get("name").trim(), color: f.get("color") });
+  }
+  lvSave(); renderLevels();
+});
+
+// ---------- Uncomfortable things done ----------
+// stored per day as days[date].uc = [{ id, text, ts }]; adding one ticks "Did one uncomfortable thing"
+function ucItem(dateKey, e, showDate) {
+  const row = document.createElement("div"); row.className = "ucitem";
+  const txt = document.createElement("div"); txt.className = "uctext"; txt.textContent = e.text;
+  const meta = document.createElement("small");
+  const time = new Date(e.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  meta.textContent = showDate ? `${fromKey(dateKey).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · ${time}` : time;
+  txt.append(meta);
+  const del = document.createElement("button");
+  del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Remove " + e.text);
+  del.addEventListener("click", () => {
+    if (!confirm(`Remove "${e.text}"?`)) return;
+    const d = structuredClone(days[dateKey] || {});
+    d.uc = (d.uc || []).filter(x => x.id !== e.id);
+    if (!d.uc.length) delete d.uc;
+    days[dateKey] = d; render(); store && store.save(dateKey, d);
+  });
+  row.append(txt, del);
+  return row;
+}
+
+function renderUncomf(day) {
+  const today = day.uc || [];
+  document.getElementById("ucCount").textContent = today.length ? `${today.length} today` : "";
+  document.getElementById("ucToday").replaceChildren(...today.map(e => ucItem(current, e, false)));
+  const all = Object.keys(days).sort().reverse().flatMap(k => (days[k].uc || []).slice().reverse().map(e => [k, e]));
+  document.getElementById("ucTotal").textContent = `· ${all.length}`;
+  const allHost = document.getElementById("ucAll");
+  if (!all.length) { const n = document.createElement("div"); n.className = "lvline"; n.textContent = "Nothing yet. Do one thing that scares you a little, then write it here."; allHost.replaceChildren(n); }
+  else allHost.replaceChildren(...all.map(([k, e]) => ucItem(k, e, true)));
+}
+
+document.getElementById("ucForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = document.getElementById("ucInput");
+  const text = inp.value.trim(); if (!text) return;
+  inp.value = "";
+  change(d => {
+    d.uc = [...(d.uc || []), { id: lvId(), text, ts: Date.now() }];
+    d.ticks = { ...(d.ticks || {}), uncomf: true };
+  });
+});
 
 buildChecker();
 render();
