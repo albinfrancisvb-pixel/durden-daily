@@ -1015,7 +1015,7 @@ function lvSetupHtml() {
 function renderLevels() {
   const total = lv.categories.reduce((a, c) => a + lvCatLevel(c.id), 0);
   document.getElementById("lvCount").textContent = `Overall LVL ${total}`;
-  renderAvatar(total);
+  renderAvatar();
   let html = `<div class="lvover">${lv.categories.map(c => `<span class="lvchip" style="--c:${c.color}">${lvEsc(c.name)} <b>LVL ${lvCatLevel(c.id)}</b></span>`).join("")}</div>`;
   for (const c of lv.categories) {
     const tasks = lv.tasks.filter(t => t.cat === c.id);
@@ -1083,14 +1083,23 @@ lvHost.addEventListener("submit", e => {
 });
 
 // ---------- Your fighter (avatar) ----------
-// stance = min(11, floor(overall LVL / 5) + 1); it can rise at most one stance per day
-const AV_KEY = "durden-avatar-v1", AV_STAGES = 11, AV_STEP = 5;
+// Stance follows TODAY's levels only: every task level your logs reach today counts.
+// stance = min(11, floor(today's LVL / 5) + 1), so it climbs during the day and starts hunched again tomorrow.
+const AV_KEY = "durden-avatar-v2", AV_STAGES = 11, AV_STEP = 5;
 const AV_NAMES = ["Hunched", "Slumped", "Guarded", "Waking up", "Lifting", "Upright", "Steady", "Open", "Proud", "Commanding", "Unshakable"];
 const avTarget = total => Math.min(AV_STAGES, Math.floor(total / AV_STEP) + 1);
 let av = null;
 try { av = JSON.parse(localStorage.getItem(AV_KEY)); } catch {}
-if (!av || !(av.stage >= 1)) av = { stage: 1, date: "", seenFinal: false };
+if (!av) av = { day: "", stage: 1, videoDay: "" };
 const avSave = () => { try { localStorage.setItem(AV_KEY, JSON.stringify(av)); } catch {} };
+// levels a task reaches with only the amount logged on day k (nothing carries over from other days)
+function lvDayLevel(t, k) {
+  const got = ((days[k] || {}).lv || []).filter(e => e.t === t.id).reduce((a, e) => a + e.a, 0);
+  let L = 0;
+  while (L < LV_MAX && got >= lvTarget(t, L + 1)) L++;
+  return L;
+}
+const avDayTotal = k => lv.tasks.reduce((a, t) => a + lvDayLevel(t, k), 0);
 function avShowVideo() {
   const m = document.getElementById("avModal"), v = document.getElementById("avVideo");
   m.hidden = false; v.currentTime = 0; v.play().catch(() => {});
@@ -1103,27 +1112,25 @@ document.getElementById("avWatch").addEventListener("click", avShowVideo);
 document.getElementById("avClose").addEventListener("click", avCloseVideo);
 document.getElementById("avModal").addEventListener("click", e => { if (e.target.id === "avModal") avCloseVideo(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("avModal").hidden) avCloseVideo(); });
-function renderAvatar(total) {
-  const target = avTarget(total), today = todayKey();
-  let rose = false;
-  if (!store) {}                                                  // days not loaded yet: just show the saved stance
-  else if (target < av.stage) av.stage = target;                  // levels went down (entry removed)
-  else if (target > av.stage && av.date !== today) { av.stage++; av.date = today; rose = true; }
-  avSave();
-  const img = document.getElementById("avImg"), src = `avatar/lvl${pad(av.stage)}.webp`;
+function renderAvatar() {
+  const dayLvl = avDayTotal(current), stage = avTarget(dayLvl), isToday = current === todayKey();
+  const img = document.getElementById("avImg"), src = `avatar/lvl${pad(stage)}.webp`;
   if (!img.getAttribute("src")) img.src = src;
   else if (img.getAttribute("src") !== src) { img.style.opacity = 0; setTimeout(() => { img.src = src; img.style.opacity = 1; }, 300); }
-  document.getElementById("avStage").textContent = `Stance ${av.stage} · ${AV_NAMES[av.stage - 1]}`;
-  document.getElementById("avDots").innerHTML = Array.from({ length: AV_STAGES }, (_, i) => `<i class="${i < av.stage ? "on" : ""}"></i>`).join("");
-  const next = document.getElementById("avNext");
-  if (av.stage >= AV_STAGES) next.textContent = "Final stance. Full confidence.";
-  else if (target > av.stage) next.textContent = `You've earned stance ${target}. Your fighter rises one stance a day, so the next one comes tomorrow.`;
-  else next.textContent = `${av.stage * AV_STEP - total} more level${av.stage * AV_STEP - total === 1 ? "" : "s"} to stance ${av.stage + 1} (overall LVL ${av.stage * AV_STEP}).`;
-  document.getElementById("avWatch").hidden = av.stage < AV_STAGES;
-  if (rose) {
-    if (av.stage >= AV_STAGES && !av.seenFinal) { av.seenFinal = true; avSave(); avShowVideo(); }
-    else setTimeout(() => lvToast(`💪 Your fighter stands taller: stance ${av.stage}, ${AV_NAMES[av.stage - 1]}`), 2500);   // after any level-up toast
+  document.getElementById("avStage").textContent = `Stance ${stage} · ${AV_NAMES[stage - 1]}`;
+  document.getElementById("avDots").innerHTML = Array.from({ length: AV_STAGES }, (_, i) => `<i class="${i < stage ? "on" : ""}"></i>`).join("");
+  const left = stage * AV_STEP - dayLvl;
+  document.getElementById("avNext").textContent = stage >= AV_STAGES
+    ? `${isToday ? "Today's" : "That day's"} LVL ${dayLvl}. Final stance. ${isToday ? "Back to hunched tomorrow, earn it again." : ""}`
+    : `${isToday ? "Today's" : "That day's"} LVL ${dayLvl} · ${left} more level${left === 1 ? "" : "s"} to stance ${stage + 1}.${isToday ? " Resets to hunched tomorrow." : ""}`;
+  document.getElementById("avWatch").hidden = stage < AV_STAGES;
+  if (!isToday || !store) return;                       // only react to changes made today, once the days are loaded
+  if (av.day !== current) { av.day = current; av.stage = 1; }
+  if (stage > av.stage) {
+    if (stage >= AV_STAGES && av.videoDay !== current) { av.videoDay = current; avShowVideo(); }
+    else if (stage < AV_STAGES) setTimeout(() => lvToast(`💪 Your fighter stands taller: stance ${stage}, ${AV_NAMES[stage - 1]}`), 2500);   // after any level-up toast
   }
+  av.stage = stage; avSave();
 }
 
 // ---------- Uncomfortable things done ----------
